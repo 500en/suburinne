@@ -77,9 +77,26 @@ function startPlay(){
  raf=requestAnimationFrame(frame);
 }
 function renderNotes(t){
- const lane=$('lane');lane.querySelectorAll('.note').forEach(e=>e.remove());
- for(const n of notes){if(n.hit||n.miss)continue;const dt=n.t-t;if(dt<-.25||dt>travel)continue;
-  const el=document.createElement('div');el.className='note';el.style.left=(22+((dt/travel)*72))+'%';lane.appendChild(el)}
+ const lane=$('lane');
+ for(const n of notes){
+  if(n.hit||n.miss){
+   if(n.el){n.el.remove();n.el=null}
+   continue;
+  }
+  const dt=n.t-t;
+  if(dt<-.25||dt>travel){
+   if(n.el){n.el.remove();n.el=null}
+   continue;
+  }
+  // GIFノーツは一度だけ生成し、毎フレーム位置だけ更新する。
+  // Safariでは画像要素を毎フレーム作り直すとGIFアニメーションが先頭に戻るため。
+  if(!n.el){
+   n.el=document.createElement('div');
+   n.el.className='note';
+   lane.appendChild(n.el);
+  }
+  n.el.style.left=(22+((dt/travel)*72))+'%';
+ }
 }
 function judge(kind){
  counts[kind]++;
